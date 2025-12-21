@@ -1,5 +1,9 @@
 import sys
 import os
+
+# Add parent directory to path to allow imports from src
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+
 from src.config import config
 from src.llm.client import LMStudioClient
 from src.audio.recorder import AudioRecorder
