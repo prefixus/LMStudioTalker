@@ -1,0 +1,94 @@
+import sys
+import os
+from src.config import config
+from src.llm.client import LMStudioClient
+from src.audio.recorder import AudioRecorder
+from src.audio.stt import STTProvider
+from src.audio.tts import TTSProvider
+import colorama
+from colorama import Fore, Style
+
+def main():
+    colorama.init()
+    print(Fore.CYAN + "Initializing LM Studio Talker..." + Style.RESET_ALL)
+    
+    # Initialize Components
+    try:
+        llm = LMStudioClient()
+        recorder = AudioRecorder()
+        stt = STTProvider()
+        tts = TTSProvider()
+    except Exception as e:
+        print(Fore.RED + f"Initialization failed: {e}" + Style.RESET_ALL)
+        return
+
+    # Select Model
+    print(Fore.YELLOW + "Fetching models..." + Style.RESET_ALL)
+    models = llm.list_models()
+    if not models:
+        print(Fore.RED + "No models found in LM Studio. Ensure it is running on port 1234." + Style.RESET_ALL)
+        return
+
+    print("Available Models:")
+    for i, m in enumerate(models):
+        print(f"{i}: {m['id']}")
+    
+    # Simple selection for now
+    model_idx = 0
+    # In a real TUI we'd ask user, for now default to 0 or environment variable
+    print(Fore.GREEN + f"Selected model: {models[model_idx]['id']}" + Style.RESET_ALL)
+    selected_model = models[model_idx]['id']
+
+    history = [
+        {"role": "system", "content": "You are a helpful voice assistant. Keep answers concise."}
+    ]
+
+    while True:
+        try:
+            # 1. Record
+            print(Fore.CYAN + "\n[Recorder] Press Enter to record..." + Style.RESET_ALL)
+            audio_data = recorder.record_manual()
+            
+            # 2. Transcribe
+            print(Fore.YELLOW + "Transcribing..." + Style.RESET_ALL)
+            user_text = stt.transcribe(audio_data)
+            print(Fore.BLUE + f"User: {user_text}" + Style.RESET_ALL)
+            
+            if not user_text.strip():
+                print("No speech detected.")
+                continue
+                
+            history.append({"role": "user", "content": user_text})
+            
+            # 3. Chat
+            print(Fore.MAGENTA + "Thinking..." + Style.RESET_ALL)
+            # Use streaming for lower latency perception
+            response_stream = llm.chat(selected_model, history, stream=True)
+            
+            full_response = ""
+            print(Fore.GREEN + "AI: ", end="", flush=True)
+            
+            # We can buffer sentences for TTS to start speaking earlier (streaming TTS)
+            # For simplicity in MVP, we might accumulate full response or large chunks.
+            
+            for chunk in response_stream:
+                content = chunk.choices[0].delta.content
+                if content:
+                    print(content, end="", flush=True)
+                    full_response += content
+            
+            print(Style.RESET_ALL)
+            history.append({"role": "assistant", "content": full_response})
+            
+            # 4. Speak
+            print(Fore.YELLOW + "Speaking..." + Style.RESET_ALL)
+            tts.speak(full_response)
+            
+        except KeyboardInterrupt:
+            print(Fore.RED + "\nExiting..." + Style.RESET_ALL)
+            break
+        except Exception as e:
+            print(Fore.RED + f"\nError: {e}" + Style.RESET_ALL)
+
+if __name__ == "__main__":
+    main()

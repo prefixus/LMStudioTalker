@@ -1,0 +1,14 @@
+openai>=1.0.0
+faster-whisper
+sounddevice
+numpy
+scipy
+pyttsx3
+colorama
+pydantic
+python-dotenv
+# Dev dependencies
+black
+ruff
+mypy
+pytest
