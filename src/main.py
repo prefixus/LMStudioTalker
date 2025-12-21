@@ -12,9 +12,25 @@ from src.audio.tts import TTSProvider
 import colorama
 from colorama import Fore, Style
 
+import argparse
+
 def main():
+    parser = argparse.ArgumentParser(description="LM Studio Talker")
+    parser.add_argument("--language", type=str, default=None, help="Language code (e.g., 'en', 'pl')")
+    parser.add_argument("--fast", action="store_true", help="Enable fast mode (performance over quality)")
+    parser.add_argument("--quality", action="store_true", help="Enable quality mode (quality over performance)")
+    args = parser.parse_args()
+
+    # Update config from args
+    if args.language:
+        config.language = args.language
+    if args.fast:
+        config.fast_mode = True
+    if args.quality:
+        config.fast_mode = False
+
     colorama.init()
-    print(Fore.CYAN + "Initializing LM Studio Talker..." + Style.RESET_ALL)
+    print(Fore.CYAN + f"Initializing LM Studio Talker (Lang: {config.language}, Fast: {config.fast_mode})..." + Style.RESET_ALL)
     
     # Initialize Components
     try:
@@ -43,8 +59,12 @@ def main():
     print(Fore.GREEN + f"Selected model: {models[model_idx]['id']}" + Style.RESET_ALL)
     selected_model = models[model_idx]['id']
 
+    system_prompt = "You are a helpful voice assistant. Keep answers concise."
+    if config.language == 'pl':
+        system_prompt = "Jesteś pomocnym asystentem głosowym. Odpowiadaj zwięźle i po polsku."
+
     history = [
-        {"role": "system", "content": "You are a helpful voice assistant. Keep answers concise."}
+        {"role": "system", "content": system_prompt}
     ]
 
     while True:

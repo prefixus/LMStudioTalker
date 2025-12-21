@@ -12,4 +12,7 @@ class AppConfig(BaseModel):
     # If True, use quantization/smaller models. If False, prioritize quality.
     fast_mode: bool = True 
 
+    # Language Settings
+    language: str = Field(default="en", env="LANGUAGE")
+
 config = AppConfig()

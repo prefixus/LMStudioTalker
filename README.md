@@ -39,9 +39,9 @@ The tool can be run natively on your host machine (optimized for Apple Silicon/M
 
 3. **Run the Tool:**
    ```bash
-   python src/main.py
-   # OR
-   python -m src.main
+   python src/main.py --language pl
+   # Or for fast mode
+   python src/main.py --language en --fast
    ```
    Ensure your microphone and speakers are active.
 

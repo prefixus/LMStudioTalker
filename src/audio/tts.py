@@ -11,9 +11,27 @@ class TTSProvider:
         # Configuration for pyttsx3
         # We can list voices and pick a better one if available
         voices = self.engine.getProperty('voices')
-        # Simple heuristic: try to find a high quality voice if possible, though pyttsx3 is limited by system voices.
-        # On macOS, usually 'Samantha' or 'Daniel' or 'Fred'.
-        # We'll just stick to default for now or allow user config later.
+        
+        selected_voice = None
+        target_lang = config.language.lower()
+        
+        for voice in voices:
+            # Check if language matches
+            if hasattr(voice, 'languages') and voice.languages:
+                 if any(target_lang in lang.lower().replace('_', '-') for lang in voice.languages):
+                     selected_voice = voice
+                     break
+            # Fallback: check name (e.g. 'Zosia' for PL)
+            if target_lang == 'pl' and ('pol' in voice.name.lower() or 'pl' in voice.id.lower()):
+                 selected_voice = voice
+                 break
+        
+        if selected_voice:
+            print(f"TTS Config: Using voice {selected_voice.name}")
+            self.engine.setProperty('voice', selected_voice.id)
+        else:
+            print(f"TTS Config: No specific voice found for {target_lang}, using default.")
+
         self.engine.setProperty('rate', 175 if self.fast_mode else 150)
         self.engine.setProperty('volume', 1.0)
     
