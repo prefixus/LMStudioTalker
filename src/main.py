@@ -17,6 +17,7 @@ import argparse
 def main():
     parser = argparse.ArgumentParser(description="LM Studio Talker")
     parser.add_argument("--language", type=str, default=None, help="Language code (e.g., 'en', 'pl')")
+    parser.add_argument("--voice", type=str, default=None, help="Specific Piper voice name (e.g., 'pl_PL-maryla-medium')")
     parser.add_argument("--fast", action="store_true", help="Enable fast mode (performance over quality)")
     parser.add_argument("--quality", action="store_true", help="Enable quality mode (quality over performance)")
     args = parser.parse_args()
@@ -24,6 +25,8 @@ def main():
     # Update config from args
     if args.language:
         config.language = args.language
+    if args.voice:
+        config.tts_voice = args.voice
     if args.fast:
         config.fast_mode = True
     if args.quality:

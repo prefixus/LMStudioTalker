@@ -35,3 +35,5 @@ ENV/
 # Project specifics
 models/
 output/
+piper_tts/
+*.wav

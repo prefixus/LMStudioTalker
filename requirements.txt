@@ -6,6 +6,7 @@ scipy
 pyttsx3
 edge-tts
 colorama
+piper-tts
 requests
 pydantic
 python-dotenv

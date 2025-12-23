@@ -14,5 +14,6 @@ class AppConfig(BaseModel):
 
     # Language Settings
     language: str = Field(default="en", env="LANGUAGE")
+    tts_voice: str = Field(default=None, env="TTS_VOICE")
 
 config = AppConfig()
