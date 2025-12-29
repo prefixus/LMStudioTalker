@@ -11,6 +11,7 @@ from src.audio.stt import STTProvider
 from src.audio.tts import TTSProvider
 import colorama
 from colorama import Fore, Style
+from src.utils import ThinkingStripper
 
 import argparse
 
@@ -98,11 +99,17 @@ def main():
             # We can buffer sentences for TTS to start speaking earlier (streaming TTS)
             # For simplicity in MVP, we might accumulate full response or large chunks.
             
+            stripper = ThinkingStripper()
             for chunk in response_stream:
                 content = chunk.choices[0].delta.content
                 if content:
-                    print(content, end="", flush=True)
-                    full_response += content
+                    clean_content = stripper.process(content)
+                    if clean_content:
+                        print(clean_content, end="", flush=True)
+                        full_response += clean_content
+            
+            # Post-process to remove potential orphaned thinking blocks
+            full_response = ThinkingStripper.cleanup_orphaned_thoughts(full_response)
             
             print(Style.RESET_ALL)
             history.append({"role": "assistant", "content": full_response})
